@@ -1,36 +1,79 @@
-# .gitignore python
+# .gitignore - LanDen Labs Python projects (shared across all py-* repos)
 
 # Byte-compiled / cache
 __pycache__/
 *.py[cod]
 *$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*.so
 
-# Distribution / packaging (pyinstaller)
+# Distribution / packaging
 .Python
 build/
 dist/
-*.spec
 *.egg-info/
+*.egg
+MANIFEST
 
-# Environments
-.env
-.envrc
+# PyInstaller: *.spec is intentionally NOT ignored -- several repos commit
+# their .spec file and build it via build.sh. Delete stray generated specs.
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Translations
+*.mo
+*.pot
+
+# Virtual environments
 .venv
-env/
 venv/
+env/
 ENV/
 env.bak/
 venv.bak/
-tmp/
 
-# IDE / tools
+# Secrets / local config -- never commit these
+.env
+.envrc
+.pypirc
+serviceAccountKey.json
+*serviceAccountKey*.json
+
+# Unit tests / coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+
+# Type checkers / linters
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.ruff_cache/
+
+# IDEs / tools
 .idea/
 .vscode/
 .claude/
-.DS_Store
+.claude/**
 
-# PyPI configuration file
-.pypirc
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local scratch / runtime data
+tmp/
+.legacy
+.legacy/**
+PROFILE_DIR/
