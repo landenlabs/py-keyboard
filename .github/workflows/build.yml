@@ -1,0 +1,73 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            artifact: keyboard-tool-macos.zip
+            onefile_flag: ""
+            icon: icon.icns
+            add_data_sep: ":"
+          - os: windows-latest
+            artifact: keyboard-tool.exe
+            onefile_flag: "--onefile"
+            icon: icon.ico
+            add_data_sep: ";"
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+
+      - name: Build
+        # No --windowed: keyboard-tool defaults to a console CLI logger, so it
+        # needs a real console/stdout even when --gui is used to open the
+        # PyQt6 window instead.
+        run: >-
+          pyinstaller ${{ matrix.onefile_flag }} --name keyboard-tool
+          --icon "${{ matrix.icon }}"
+          --add-data "icon.png${{ matrix.add_data_sep }}."
+          keyboard-tool.py
+
+      - name: Zip macOS build
+        if: runner.os == 'macOS'
+        run: ditto -c -k --sequesterRsrc --keepParent "dist/keyboard-tool" "dist/keyboard-tool-macos.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-tool-${{ matrix.os }}
+          path: dist/${{ matrix.artifact }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/keyboard-tool-macos-latest/keyboard-tool-macos.zip
+            artifacts/keyboard-tool-windows-latest/keyboard-tool.exe

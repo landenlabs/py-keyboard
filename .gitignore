@@ -1,0 +1,36 @@
+# .gitignore python
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Distribution / packaging (pyinstaller)
+.Python
+build/
+dist/
+*.spec
+*.egg-info/
+
+# Environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+tmp/
+
+# IDE / tools
+.idea/
+.vscode/
+.claude/
+.DS_Store
+
+# PyPI configuration file
+.pypirc
